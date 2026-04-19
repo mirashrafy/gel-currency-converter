@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#00a3a1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Currency Exchange" />
+    <meta name="description" content="A simple offline-ready currency exchange converter for GEL, USD, and EUR." />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <title>Currency Exchange</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f4;
+        --panel: #ffffff;
+        --text: #171916;
+        --muted: #686f66;
+        --line: #dfe4dc;
+        --accent: #00a3a1;
+        --accent-dark: #057b7a;
+        --warning: #9a6700;
+        --warning-bg: #fff7d6;
+        --danger: #b42318;
+        --danger-bg: #fff1f0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: var(--bg);
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding:
+          max(18px, env(safe-area-inset-top))
+          max(16px, env(safe-area-inset-right))
+          max(18px, env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      main {
+        width: min(440px, 100%);
+      }
+
+      .exchange {
+        padding: 28px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 18px 48px rgba(23, 25, 22, 0.08);
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: start;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.45rem;
+        line-height: 1.2;
+        font-weight: 700;
+      }
+
+      .rate {
+        min-width: 112px;
+        text-align: right;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .rate strong {
+        display: block;
+        margin-top: 2px;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .sync-badge {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+        border-radius: 999px;
+        background: #eff8f7;
+        color: var(--accent-dark);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 6px 10px;
+      }
+
+      .sync-badge::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+      }
+
+      .sync-badge.cached,
+      .sync-badge.offline {
+        border-color: color-mix(in srgb, var(--warning) 25%, transparent);
+        background: var(--warning-bg);
+        color: var(--warning);
+      }
+
+      .sync-badge.error {
+        border-color: color-mix(in srgb, var(--danger) 25%, transparent);
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      label {
+        font-size: 0.82rem;
+        font-weight: 650;
+        color: var(--muted);
+      }
+
+      .amount-row {
+        display: grid;
+        grid-template-columns: 1fr 112px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      input,
+      select {
+        min-width: 0;
+        min-height: 52px;
+        border: 0;
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+      }
+
+      input {
+        width: 100%;
+        padding: 0 16px;
+        font-size: 1.3rem;
+        outline: none;
+      }
+
+      select {
+        border-left: 1px solid var(--line);
+        padding: 0 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      input:focus,
+      select:focus {
+        outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        outline-offset: -2px;
+      }
+
+      .swap {
+        width: 44px;
+        height: 44px;
+        margin: 2px auto 18px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: #fff;
+        color: var(--accent-dark);
+        font-size: 1.15rem;
+        cursor: pointer;
+      }
+
+      .swap:hover {
+        border-color: var(--accent);
+      }
+
+      .result {
+        min-height: 76px;
+        display: grid;
+        align-content: center;
+        gap: 4px;
+        padding: 18px;
+        border-radius: 8px;
+        background: #eff8f7;
+      }
+
+      .result span {
+        font-size: 0.8rem;
+        font-weight: 650;
+        color: var(--accent-dark);
+      }
+
+      .result output {
+        overflow-wrap: anywhere;
+        font-size: clamp(1.55rem, 7vw, 2.35rem);
+        line-height: 1.05;
+        font-weight: 760;
+      }
+
+      .status {
+        min-height: 18px;
+        margin: 16px 0 0;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .status.warning {
+        color: var(--warning);
+      }
+
+      @media (display-mode: standalone) {
+        body {
+          padding-top: max(28px, env(safe-area-inset-top));
+        }
+      }
+
+      @media (max-width: 420px) {
+        .exchange {
+          padding: 22px;
+        }
+
+        header {
+          display: grid;
+          gap: 10px;
+        }
+
+        .rate {
+          text-align: left;
+        }
+
+        .amount-row {
+          grid-template-columns: 1fr 96px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="exchange" aria-labelledby="title">
+        <header>
+          <div>
+            <h1 id="title">Currency Exchange</h1>
+          </div>
+          <div class="rate" aria-live="polite">
+            Official rate
+            <strong id="rateText">Loading</strong>
+          </div>
+        </header>
+
+        <div class="sync-badge" id="syncBadge" aria-live="polite">Syncing rates</div>
+
+        <div class="field">
+          <label for="amount">Amount</label>
+          <div class="amount-row">
+            <input
+              id="amount"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              value="100"
+              aria-describedby="status"
+            />
+            <select id="fromCurrency" aria-label="From currency">
+              <option value="GEL">GEL</option>
+              <option value="USD" selected>USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="swap" id="swap" type="button" aria-label="Swap currencies">
+          ⇅
+        </button>
+
+        <div class="field">
+          <label for="toCurrency">Convert to</label>
+          <div class="amount-row">
+            <input id="convertedPreview" type="text" value="-" readonly aria-label="Converted amount preview" />
+            <select id="toCurrency" aria-label="To currency">
+              <option value="GEL" selected>GEL</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result">
+          <span id="resultLabel">Converted amount</span>
+          <output id="result">-</output>
+        </div>
+
+        <p class="status" id="status">Fetching latest official USD and EUR rates from TBC Bank.</p>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
